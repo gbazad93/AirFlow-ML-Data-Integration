@@ -128,17 +128,17 @@ with DAG(
         if isinstance(weather_data, str):
             weather_data = json.loads(weather_data)
 
-        # Convert ISO-formatted date strings to date objects
-        for record in weather_data:
-            record["date"] = datetime.fromisoformat(record["date"]).date()
-
-        # Validate data format
+        # Validate data format before mutating records
         if not isinstance(weather_data, list) or not all(
             isinstance(record, dict) for record in weather_data
         ):
             raise ValueError(
                 "Invalid format for weather_data; expected a list of dictionaries."
             )
+
+        # Convert ISO-formatted date strings to date objects
+        for record in weather_data:
+            record["date"] = datetime.fromisoformat(record["date"]).date()
 
         # Insert every record in a single batch
         postgres_hook = PostgresHook(postgres_conn_id="postgres_weather_db")
