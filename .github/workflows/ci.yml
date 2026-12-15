@@ -55,3 +55,24 @@ jobs:
           AIRFLOW_HOME: ${{ runner.temp }}/airflow
           AIRFLOW__CORE__LOAD_EXAMPLES: "False"
         run: pytest tests -q
+
+  test-airflow3:
+    name: DAG integrity (Airflow 3)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Airflow 3 and test dependencies
+        run: |
+          CONSTRAINTS="https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.11.txt"
+          python -m pip install --upgrade pip
+          pip install "apache-airflow==3.4.1" --constraint "$CONSTRAINTS"
+          pip install apache-airflow-providers-postgres pandas requests pytest --constraint "$CONSTRAINTS"
+      - name: Run DAG integrity tests
+        env:
+          AIRFLOW_HOME: ${{ runner.temp }}/airflow
+          AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+        run: pytest tests -q

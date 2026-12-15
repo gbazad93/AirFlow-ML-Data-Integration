@@ -4,15 +4,15 @@ What the test suite covers, and what it deliberately does not.
 
 ## What runs
 
-The suite loads the DagBag and asserts that no file in the dags folder raised on import. That single assertion catches the failure mode that costs beginners the most time, because a syntax error or a missing provider package shows up in the UI as nothing at all rather than as an error.
+The suite loads the DagBag and asserts that no file in the dags folder raised on import. That assertion catches the failure mode that costs beginners the most time, because a syntax error or a missing provider package shows up in the UI as nothing at all rather than as an error. A separate check parses the DAG source and confirms it uses the Airflow 3 import paths (`airflow.sdk`, the standard provider's `PythonOperator`) and does not pass arguments Airflow 3 removed (`schedule_interval`, `provide_context`, `execution_date`). That check does not start Airflow.
 
 Run it with `pytest tests -q` from the repository root, with the same environment the DAGs expect.
 
 ## What CI adds
 
-The workflow runs three jobs in parallel. Ruff lints the dags and tests folders. A byte-compilation pass over the dags folder acts as a fast syntax gate, so an obvious typo fails in seconds rather than after a full Airflow install. The integrity tests then run against a constrained Airflow install.
+The workflow runs four jobs in parallel. Ruff lints the dags and tests folders. A byte-compilation pass over the dags folder acts as a fast syntax gate, so an obvious typo fails in seconds rather than after a full Airflow install. The integrity tests then run twice: once against the pinned Airflow 2.10 install, and once against Airflow 3.4.1. Each job uses that release's constraints file.
 
-The ordering matters: the cheap checks fail fast, so the slow job only runs on code that is at least syntactically sound.
+The jobs run in parallel. Lint and byte-compilation fail fast; the two Airflow installs are the slow jobs.
 
 ## What is not covered
 

@@ -12,7 +12,6 @@ from datetime import date, datetime, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
-from airflow.models import DagBag
 
 DAGS_FOLDER = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -29,11 +28,6 @@ TARGET_FIELDS = [
 ]
 
 API_HOST = "https://weather.test/current"
-
-
-@pytest.fixture(scope="module")
-def dagbag():
-    return DagBag(dag_folder=DAGS_FOLDER, include_examples=False)
 
 
 @pytest.fixture(scope="module")
