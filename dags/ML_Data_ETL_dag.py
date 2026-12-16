@@ -5,9 +5,22 @@ import requests
 import pandas as pd
 
 from datetime import datetime, timedelta, timezone
-from airflow import DAG
-from airflow.hooks.base import BaseHook
-from airflow.operators.python import PythonOperator
+
+# Airflow 3 moved DAG and BaseHook into the Task SDK, and PythonOperator into
+# the standard provider. Airflow 2.10, which the Docker image and requirements
+# pin, does not ship those modules, so keep the old locations as a fallback.
+# Task ids, callables, and arguments are unchanged either way.
+try:
+    from airflow.sdk import DAG, BaseHook
+except ImportError:  # Airflow 2.x
+    from airflow import DAG
+    from airflow.hooks.base import BaseHook
+
+try:
+    from airflow.providers.standard.operators.python import PythonOperator
+except ImportError:  # Airflow 2.x without the standard provider
+    from airflow.operators.python import PythonOperator
+
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
 # Configure module-level logger

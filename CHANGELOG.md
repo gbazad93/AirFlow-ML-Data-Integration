@@ -8,7 +8,7 @@ Notable changes to this project. The format follows Keep a Changelog loosely; th
 
 Docker Compose stack covering Airflow init, scheduler, webserver and PostgreSQL, so the example runs from a single command.
 
-GitHub Actions CI with three parallel jobs: Ruff lint, byte-compilation of the dags folder as a fast syntax gate, and DAG integrity tests.
+GitHub Actions CI with parallel jobs: Ruff lint, byte-compilation of the dags folder as a fast syntax gate, and DAG integrity tests on Airflow 2.10 and Airflow 3.
 
 DAG integrity tests under tests/, which load the DagBag and assert there are no import errors.
 
@@ -23,6 +23,8 @@ Editor and git configuration to keep whitespace and line endings consistent.
 Weather inserts now batch through PostgresHook.insert_rows instead of opening a connection and committing once per city.
 
 DAGs use the schedule argument rather than the deprecated schedule_interval, which was removed in Airflow 3.
+
+DAG and hook imports prefer the Airflow 3 locations (`airflow.sdk` for `DAG` and `BaseHook`, the standard provider for `PythonOperator`) and fall back to the Airflow 2.10 paths when those modules are absent.
 
 ### Fixed
 
